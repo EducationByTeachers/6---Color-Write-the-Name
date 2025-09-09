@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Color - Write the Name</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #f0f4f8;
+    margin: 0;
+    padding: 0;
+}
+.screen { display: none; padding: 20px; }
+.active { display: block; }
+h1 { font-size: 2rem; color: #333; }
+p { font-size: 1.1rem; color: #555; }
+
+/* Caja de color */
+#color-box {
+    width: 220px;
+    height: 220px;
+    margin: 20px auto;
+    border: 3px solid #333;
+    border-radius: 12px;
+}
+
+/* Entrada y botones */
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0 0;
+}
+#answer-input {
+    width: 260px;
+    padding: 12px;
+    font-size: 1.2rem;
+    border: 2px solid #333;
+    border-radius: 8px;
+    text-align: center;
+}
+.action-btn {
+    padding: 12px 18px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #2196F3;
+    color: #fff;
+}
+.action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Mensajes */
+#message {
+    font-size: 1.4rem;
+    font-weight: bold;
+    display: none;
+    margin: 12px 0;
+}
+#good-job {
+    font-size: 3rem;
+    color: green;
+    font-weight: bold;
+    display: none;
+    margin-top: 20px;
+}
+
+/* Pantalla inicio */
+.start-btn {
+    padding: 12px 24px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #4CAF50;
+    color: #fff;
+}
+</style>
+</head>
+<body>
+
+<!-- Ventana inicial -->
+<div id="start-screen" class="screen active">
+    <h1>Color - Write the Name</h1>
+    <p>Look at the color and write its Spanish name. Complete all 11 rounds to win!</p>
+    <button onclick="startGame()" class="start-btn">Start</button>
+</div>
+
+<!-- Ventana del juego -->
+<div id="game-screen" class="screen">
+    <h1>Color - Write the Name</h1>
+    <div id="color-box"></div>
+
+    <div class="controls">
+        <input type="text" id="answer-input" placeholder="Write in Spanish" 
+               onkeydown="if(event.key==='Enter'){checkAnswer()}">
+        <button id="check-btn" class="action-btn" onclick="checkAnswer()">Check</button>
+        <button id="continue-btn" class="action-btn" onclick="nextRound()" disabled>Continue</button>
+        <button class="action-btn" onclick="restartGame()">Restart</button>
+    </div>
+
+    <div id="message"></div>
+    <div id="good-job">GOOD JOB!</div>
+</div>
+
+<!-- Confeti -->
+<canvas id="confetti-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;"></canvas>
+
+<script>
+// Colores y nombres en español (11 rondas)
+const colors = [
+    {nameEs: "Amarillo", code: "#FFEB3B"},
+    {nameEs: "Azul",     code: "#2196F3"},
+    {nameEs: "Rojo",     code: "#F44336"},
+    {nameEs: "Blanco",   code: "#FFFFFF"},
+    {nameEs: "Negro",    code: "#212121"},
+    {nameEs: "Verde",    code: "#4CAF50"},
+    {nameEs: "Gris",     code: "#9E9E9E"},
+    {nameEs: "Naranja",  code: "#FF9800"},
+    {nameEs: "Púrpura",  code: "#9C27B0"},
+    {nameEs: "Rosado",   code: "#FFB6C1"},
+    {nameEs: "Marrón",   code: "#795548"}
+];
+
+let shuffledColors = [];
+let currentRound = 0;
+let confettiInterval = null;
+
+// Normaliza texto (quita acentos y pasa a minúsculas)
+function normalizeText(str) {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function startGame() {
+    document.getElementById('start-screen').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+    restartGame();
+}
+
+function restartGame() {
+    stopConfetti();
+    document.getElementById('good-job').style.display = 'none';
+    document.getElementById('message').style.display = 'none';
+
+    shuffledColors = [...colors].sort(() => Math.random() - 0.5);
+    currentRound = 0;
+
+    document.getElementById('continue-btn').disabled = true;
+    document.getElementById('check-btn').disabled = false;
+    loadRound();
+}
+
+function loadRound() {
+    if (currentRound >= shuffledColors.length) {
+        // Final
+        document.getElementById('good-job').style.display = 'block';
+        startConfetti();
+        return;
+    }
+
+    const box = document.getElementById('color-box');
+    const input = document.getElementById('answer-input');
+    const msg = document.getElementById('message');
+    const checkBtn = document.getElementById('check-btn');
+    const continueBtn = document.getElementById('continue-btn');
+
+    // Reset UI
+    msg.style.display = 'none';
+    msg.textContent = '';
+    continueBtn.disabled = true;
+    checkBtn.disabled = false;
+    input.disabled = false;
+    input.value = '';
+    input.focus();
+
+    // Set color
+    box.style.background = shuffledColors[currentRound].code;
+}
+
+function checkAnswer() {
+    const input = document.getElementById('answer-input');
+    const message = document.getElementById('message');
+    const continueBtn = document.getElementById('continue-btn');
+    const checkBtn = document.getElementById('check-btn');
+
+    const correct = shuffledColors[currentRound].nameEs;
+
+    message.style.display = 'block';
+
+    if (normalizeText(input.value) === normalizeText(correct)) {
+        // Correcto
+        message.textContent = "Correct!";
+        message.style.color = "green";
+        continueBtn.disabled = false;
+        input.disabled = true;
+        checkBtn.disabled = true;
+        continueBtn.focus();
+    } else {
+        // Incorrecto: mostrar error en rojo y limpiar el campo
+        message.textContent = "Error, try again!";
+        message.style.color = "red";
+        input.value = '';
+        input.focus();
+    }
+}
+
+function nextRound() {
+    currentRound++;
+    loadRound();
+}
+
+/* Confeti */
+function startConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    canvas.style.display = 'block';
+    const ctx = canvas.getContext('2d');
+
+    let pieces = Array.from({ length: 180 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight - window.innerHeight,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 10 + 10,
+        color: `hsl(${Math.random()*360}, 100%, 50%)`
+    }));
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2, false);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+        }
+        update();
+    }
+    function update() {
+        for (const p of pieces) {
+            p.y += Math.cos(p.d) + p.r / 2;
+            if (p.y > canvas.height) {
+                p.y = -10;
+                p.x = Math.random() * canvas.width;
+            }
+        }
+    }
+    confettiInterval = setInterval(draw, 20);
+}
+
+function stopConfetti() {
+    clearInterval(confettiInterval);
+    confettiInterval = null;
+    document.getElementById('confetti-canvas').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
