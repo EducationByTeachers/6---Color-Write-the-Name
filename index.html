@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Color - Write the Name</title>
+<title>Color - Type the Name</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body {
@@ -89,18 +89,18 @@ p { font-size: 1.1rem; color: #555; }
 
 <!-- Ventana inicial -->
 <div id="start-screen" class="screen active">
-    <h1>Color - Write the Name</h1>
-    <p>Look at the color and write its Spanish name. Complete all 11 rounds to win!</p>
+    <h1>Color - Type the Name</h1>
+    <p>Look at the color and type its Spanish name. Complete all 11 rounds to win!</p>
     <button onclick="startGame()" class="start-btn">Start</button>
 </div>
 
 <!-- Ventana del juego -->
 <div id="game-screen" class="screen">
-    <h1>Color - Write the Name</h1>
+    <h1>Color - Type the Name</h1>
     <div id="color-box"></div>
 
     <div class="controls">
-        <input type="text" id="answer-input" placeholder="Write in Spanish" 
+        <input type="text" id="answer-input" placeholder="Type in Spanish" 
                onkeydown="if(event.key==='Enter'){checkAnswer()}">
         <button id="check-btn" class="action-btn" onclick="checkAnswer()">Check</button>
         <button id="continue-btn" class="action-btn" onclick="nextRound()" disabled>Continue</button>
@@ -269,3 +269,4 @@ function stopConfetti() {
 
 </body>
 </html>
+
